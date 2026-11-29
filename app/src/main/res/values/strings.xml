@@ -1,0 +1,28 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">Todo List</string>
+
+    <string name="header_title">Todo List</string>
+
+    <string name="add_todo">Tambah Todo</string>
+    <string name="dialog_add_title">Todo Baru</string>
+    <string name="todo_hint">Apa yang mau dikerjakan?</string>
+    <string name="title_required">Judul todo tidak boleh kosong</string>
+    <string name="save">Simpan</string>
+    <string name="cancel">Batal</string>
+
+    <string name="filter_all">Semua</string>
+    <string name="filter_active">Belum</string>
+    <string name="filter_completed">Selesai</string>
+
+    <string name="empty_all">Belum ada todo.\nTekan tombol + untuk menambahkan.</string>
+    <string name="empty_active">Tidak ada todo yang belum selesai.</string>
+    <string name="empty_completed">Belum ada todo yang selesai.</string>
+
+    <string name="todo_deleted">Todo dihapus</string>
+    <string name="undo">Urungkan</string>
+
+    <string name="cd_toggle_todo">Tandai selesai</string>
+    <string name="cd_delete_todo">Hapus todo</string>
+    <string name="menu_clear_completed">Hapus yang selesai</string>
+</resources>
