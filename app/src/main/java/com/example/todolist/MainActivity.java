@@ -1,5 +1,6 @@
 package com.example.todolist;
 
+import android.graphics.Canvas;
 import android.os.Bundle;
 import android.view.View;
 
@@ -7,7 +8,9 @@ import androidx.annotation.NonNull;
 import androidx.annotation.Nullable;
 import androidx.appcompat.app.AppCompatActivity;
 import androidx.lifecycle.ViewModelProvider;
+import androidx.recyclerview.widget.ItemTouchHelper;
 import androidx.recyclerview.widget.LinearLayoutManager;
+import androidx.recyclerview.widget.RecyclerView;
 
 import com.example.todolist.data.Todo;
 import com.example.todolist.databinding.ActivityMainBinding;
@@ -47,6 +50,7 @@ public class MainActivity extends AppCompatActivity
         adapter = new TodoAdapter(this);
         binding.recyclerViewTodos.setLayoutManager(new LinearLayoutManager(this));
         binding.recyclerViewTodos.setAdapter(adapter);
+        attachSwipeToDelete();
     }
 
     private void setupFilters() {
@@ -106,6 +110,50 @@ public class MainActivity extends AppCompatActivity
         }
     }
 
+    private void attachSwipeToDelete() {
+        ItemTouchHelper.SimpleCallback callback = new ItemTouchHelper.SimpleCallback(
+                0, ItemTouchHelper.LEFT | ItemTouchHelper.RIGHT) {
+
+            @Override
+            public boolean onMove(@NonNull RecyclerView recyclerView,
+                                  @NonNull RecyclerView.ViewHolder viewHolder,
+                                  @NonNull RecyclerView.ViewHolder target) {
+                return false;
+            }
+
+            @Override
+            public void onSwiped(@NonNull RecyclerView.ViewHolder viewHolder, int direction) {
+                int position = viewHolder.getBindingAdapterPosition();
+                if (position == RecyclerView.NO_POSITION) {
+                    return;
+                }
+                onDelete(adapter.getCurrentList().get(position));
+            }
+
+            @Override
+            public void onChildDraw(@NonNull Canvas c,
+                                    @NonNull RecyclerView recyclerView,
+                                    @NonNull RecyclerView.ViewHolder viewHolder,
+                                    float dX, float dY,
+                                    int actionState, boolean isCurrentlyActive) {
+                if (actionState == ItemTouchHelper.ACTION_STATE_SWIPE
+                        && viewHolder instanceof TodoAdapter.TodoViewHolder) {
+                    View item = viewHolder.itemView;
+                    item.setAlpha(1f - Math.min(1f, Math.abs(dX) / item.getWidth()));
+                }
+                super.onChildDraw(c, recyclerView, viewHolder, dX, dY, actionState, isCurrentlyActive);
+            }
+
+            @Override
+            public void clearView(@NonNull RecyclerView recyclerView,
+                                  @NonNull RecyclerView.ViewHolder viewHolder) {
+                super.clearView(recyclerView, viewHolder);
+                viewHolder.itemView.setAlpha(1f);
+            }
+        };
+        new ItemTouchHelper(callback).attachToRecyclerView(binding.recyclerViewTodos);
+    }
+
     // TodoAdapter.Listener
 
     @Override
@@ -116,8 +164,13 @@ public class MainActivity extends AppCompatActivity
     @Override
     public void onDelete(@NonNull Todo todo) {
         viewModel.deleteTodo(todo);
-        Snackbar.make(binding.root, R.string.todo_deleted, Snackbar.LENGTH_SHORT)
+        showUndoSnackbar(todo);
+    }
+
+    private void showUndoSnackbar(@NonNull Todo todo) {
+        Snackbar.make(binding.root, R.string.todo_deleted, Snackbar.LENGTH_LONG)
                 .setAnchorView(binding.fabAdd)
+                .setAction(R.string.undo, v -> viewModel.restoreTodo(todo))
                 .show();
     }
 
@@ -126,6 +179,7 @@ public class MainActivity extends AppCompatActivity
     @Override
     public void onTodoSubmitted(@NonNull String title) {
         if (!viewModel.addTodo(title)) {
+            // Seharusnya tidak terjadi karena dialog sudah memvalidasi.
             Snackbar.make(binding.root, R.string.title_required, Snackbar.LENGTH_SHORT)
                     .setAnchorView(binding.fabAdd)
                     .show();
