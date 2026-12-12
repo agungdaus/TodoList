@@ -22,5 +22,5 @@ dependencyResolutionManagement {
     }
 }
 
-rootProject.name = "Split Bill"
+rootProject.name = "Todo List"
 include(":app")
